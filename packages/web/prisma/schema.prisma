@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  username      String   @unique
+  password_hash String
+  created_at    DateTime @default(now())
+
+  @@map("users")
+}
+
+model SmtpConfig {
+  id               Int      @id @default(autoincrement())
+  email_expediteur String
+  password         String
+  host             String   @default("smtp.office365.com")
+  port             Int      @default(587)
+  updated_at       DateTime @updatedAt
+
+  @@map("smtp_configs")
+}
+
+model RelayConfig {
+  id             Int      @id @default(autoincrement())
+  type_transport String
+  numero_relance Int
+  delai_heures   Int
+  updated_at     DateTime @updatedAt
+
+  @@unique([type_transport, numero_relance])
+  @@map("relay_configs")
+}
+
+model EmailTemplate {
+  id             Int      @id @default(autoincrement())
+  type_transport String
+  numero_relance Int
+  sujet          String
+  corps_html     String   @db.Text
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  @@unique([type_transport, numero_relance])
+  @@map("email_templates")
+}
+
+model AuditLog {
+  id             Int      @id @default(autoincrement())
+  cotation_id    String
+  client_email   String
+  date_envoi     DateTime @default(now())
+  type_transport String
+  numero_relance Int
+  statut         String
+  message_erreur String?  @db.Text
+
+  @@map("audit_logs")
+}

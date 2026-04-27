@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL_WORKER")
+}
+
+model Quotation {
+  id                    Int       @id @default(autoincrement())
+  cotation_id           String    @unique
+  libele_cotation       String
+  code_client           String
+  nom_client            String
+  email_client          String
+  type_transport        String
+  date_transmission     DateTime
+  statut                String    @default("pending")
+  compteur_relances     Int       @default(0)
+  date_derniere_relance DateTime?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+
+  @@map("quotations")
+}

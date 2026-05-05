@@ -3,6 +3,7 @@
 const VARIABLES = [
   '{{nom_client}}',
   '{{numero_cotation}}',
+  '{{libelle_cotation}}',
   '{{date_transmission}}',
   '{{type_transport}}',
   '{{numero_relance}}',

@@ -12,6 +12,8 @@ model User {
   id            Int      @id @default(autoincrement())
   username      String   @unique
   password_hash String
+  role          String   @default("system")
+  active_token  String?  @db.Text
   created_at    DateTime @default(now())
 
   @@map("users")
@@ -21,7 +23,7 @@ model SmtpConfig {
   id               Int      @id @default(autoincrement())
   email_expediteur String
   password         String
-  host             String   @default("smtp.office365.com")
+  host             String   @default("smtp.gmail.com")
   port             Int      @default(587)
   updated_at       DateTime @updatedAt
 
@@ -32,10 +34,12 @@ model RelayConfig {
   id             Int      @id @default(autoincrement())
   type_transport String
   numero_relance Int
+  langue         String   @default("fr")
   delai_heures   Int
+  langue_active  String   @default("fr")
   updated_at     DateTime @updatedAt
 
-  @@unique([type_transport, numero_relance])
+  @@unique([type_transport, numero_relance, langue])
   @@map("relay_configs")
 }
 
@@ -43,12 +47,13 @@ model EmailTemplate {
   id             Int      @id @default(autoincrement())
   type_transport String
   numero_relance Int
+  langue         String   @default("fr")
   sujet          String
   corps_html     String   @db.Text
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
 
-  @@unique([type_transport, numero_relance])
+  @@unique([type_transport, numero_relance, langue])
   @@map("email_templates")
 }
 
@@ -63,4 +68,15 @@ model AuditLog {
   message_erreur String?  @db.Text
 
   @@map("audit_logs")
+}
+
+model WorkerConfig {
+  id                  Int      @id @default(autoincrement())
+  service             String   @unique
+  statut              String   @default("stopped")
+  intervalle_minutes  Int      @default(30)
+  pid                 Int?
+  updated_at          DateTime @updatedAt
+
+  @@map("worker_configs")
 }

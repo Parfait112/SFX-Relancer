@@ -7,13 +7,15 @@ export async function sendEmail(
   subject: string,
   html: string
 ): Promise<void> {
+  const password = smtp.password.replace(/\s/g, '')
+
   const transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 587,
+    host: smtp.host,
+    port: smtp.port,
     secure: false,
     auth: {
       user: smtp.email_expediteur,
-      pass: smtp.password,
+      pass: password,
     },
     tls: { rejectUnauthorized: false },
   })

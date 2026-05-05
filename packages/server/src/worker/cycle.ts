@@ -37,7 +37,9 @@ export async function runCycle(): Promise<void> {
     const relayConfigs = await getRelayConfigs()
     const allTemplates = await Promise.all(
       ['Aérien', 'Maritime', 'Route'].flatMap(type =>
-        [1, 2, 3].map(num => getEmailTemplate(type, num))
+        [1, 2, 3].flatMap(num =>
+          ['fr', 'en'].map(lang => getEmailTemplate(type, num, lang))
+        )
       )
     )
     const templates = allTemplates.filter((t): t is NonNullable<typeof t> => t !== null)

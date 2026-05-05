@@ -235,7 +235,7 @@ export default async function DashboardPage() {
             { label: 'Dashboard', value: 'Next.js 14', status: 'ok' },
             { label: 'ORM', value: 'Prisma v5', status: 'ok' },
             { label: 'Authentification', value: 'JWT / bcrypt', status: 'ok' },
-            { label: 'Email', value: 'Nodemailer / Outlook', status: totalSuccess > 0 ? 'ok' : 'warn' },
+            { label: 'Email', value: 'Nodemailer / Gmail', status: totalSuccess > 0 ? 'ok' : 'warn' },
           ].map((item) => (
             <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #f8fafc' }}>
               <span style={{ fontSize: '0.8125rem', color: '#64748b' }}>{item.label}</span>

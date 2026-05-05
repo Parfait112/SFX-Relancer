@@ -32,3 +32,25 @@ export async function hashPassword(pwd: string): Promise<string> {
 export async function verifyPassword(pwd: string, hash: string): Promise<boolean> {
   return bcrypt.compare(pwd, hash);
 }
+
+export async function getSessionRole(): Promise<string | null> {
+  const { cookies } = await import('next/headers')
+  const cookieStore = await cookies()
+  const token = cookieStore.get('auth-token')?.value
+  if (!token) return null
+  const payload = await verifyJwt(token)
+  return (payload?.role as string) ?? null
+}
+
+export async function getSessionUser(): Promise<{ username: string; role: string } | null> {
+  const { cookies } = await import('next/headers')
+  const cookieStore = await cookies()
+  const token = cookieStore.get('auth-token')?.value
+  if (!token) return null
+  const payload = await verifyJwt(token)
+  if (!payload) return null
+  return {
+    username: (payload.username as string) ?? '',
+    role: (payload.role as string) ?? 'system',
+  }
+}

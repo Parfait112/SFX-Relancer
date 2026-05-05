@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { sendManualRelance } from '../../actions/manual-relance';
 
-const VARIABLES = ['{{nom_client}}', '{{numero_cotation}}', '{{date_transmission}}', '{{type_transport}}', '{{numero_relance}}'];
+const VARIABLES = ['{{nom_client}}', '{{numero_cotation}}', '{{libelle_cotation}}', '{{date_transmission}}', '{{type_transport}}', '{{numero_relance}}'];
 
 type Template = {
   type_transport: string;
@@ -22,6 +22,7 @@ interface Props {
   codeClient: string;
   numeroCotation: string;
   dateTransmission: string;
+  libelleCotation: string;
 }
 
 export default function ManualRelanceForm({
@@ -34,6 +35,7 @@ export default function ManualRelanceForm({
   codeClient,
   numeroCotation,
   dateTransmission,
+  libelleCotation,
 }: Props) {
   const [sujet, setSujet] = useState(defaultSubject);
   const [corps, setCorps] = useState(defaultBody);
@@ -44,6 +46,7 @@ export default function ManualRelanceForm({
     return text
       .replace(/\{\{nom_client\}\}/g, codeClient)
       .replace(/\{\{numero_cotation\}\}/g, numeroCotation)
+      .replace(/\{\{libelle_cotation\}\}/g, libelleCotation)
       .replace(/\{\{date_transmission\}\}/g, dateTransmission)
       .replace(/\{\{type_transport\}\}/g, typeTransport)
       .replace(/\{\{numero_relance\}\}/g, String(nextRelance));

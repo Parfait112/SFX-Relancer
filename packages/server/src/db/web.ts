@@ -48,12 +48,15 @@ export type SmtpConfigRow = {
 export type RelayConfigRow = {
   type_transport: string
   numero_relance: number
+  langue: string
   delai_heures: number
+  langue_active: string
 }
 
 export type EmailTemplateRow = {
   type_transport: string
   numero_relance: number
+  langue: string
   sujet: string
   corps_html: string
 }
@@ -79,21 +82,23 @@ export async function getRelayConfigs(): Promise<RelayConfigRow[]> {
   const p = await getPool()
   const result = await p
     .request()
-    .query<RelayConfigRow>('SELECT type_transport, numero_relance, delai_heures FROM relay_configs')
+    .query<RelayConfigRow>('SELECT type_transport, numero_relance, langue, delai_heures, langue_active FROM relay_configs')
   return result.recordset
 }
 
 export async function getEmailTemplate(
   type_transport: string,
-  numero_relance: number
+  numero_relance: number,
+  langue: string
 ): Promise<EmailTemplateRow | null> {
   const p = await getPool()
   const result = await p
     .request()
     .input('type_transport', sql.NVarChar, type_transport)
     .input('numero_relance', sql.Int, numero_relance)
+    .input('langue', sql.NVarChar, langue)
     .query<EmailTemplateRow>(
-      'SELECT type_transport, numero_relance, sujet, corps_html FROM email_templates WHERE type_transport = @type_transport AND numero_relance = @numero_relance'
+      'SELECT type_transport, numero_relance, langue, sujet, corps_html FROM email_templates WHERE type_transport = @type_transport AND numero_relance = @numero_relance AND langue = @langue'
     )
   return result.recordset[0] ?? null
 }

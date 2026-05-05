@@ -18,6 +18,7 @@ export type EmailTemplateRow = {
   id: number;
   type_transport: string;
   numero_relance: number;
+  langue: string;
   sujet: string;
   corps_html: string;
 };
@@ -27,7 +28,7 @@ export async function getTemplates(): Promise<EmailTemplateRow[]> {
   try {
     pool = await getWebPool().connect();
     const result = await pool.request().query<EmailTemplateRow>(
-      'SELECT id, type_transport, numero_relance, sujet, corps_html FROM email_templates'
+      'SELECT id, type_transport, numero_relance, langue, sujet, corps_html FROM email_templates'
     );
     return result.recordset;
   } finally {
@@ -40,13 +41,16 @@ export async function upsertTemplate(data: EmailTemplateInput): Promise<{ error?
   if (!parsed.success) return { error: 'Le contenu du template ne peut pas être vide' };
 
   const { type_transport, numero_relance, sujet, corps_html } = parsed.data;
+  const langue = (data as EmailTemplateInput & { langue?: string }).langue ?? 'fr';
+
   let pool: sql.ConnectionPool | null = null;
   try {
     pool = await getWebPool().connect();
     const existing = await pool.request()
       .input('type_transport', sql.NVarChar, type_transport)
       .input('numero_relance', sql.Int, numero_relance)
-      .query('SELECT id FROM email_templates WHERE type_transport=@type_transport AND numero_relance=@numero_relance');
+      .input('langue', sql.NVarChar, langue)
+      .query('SELECT id FROM email_templates WHERE type_transport=@type_transport AND numero_relance=@numero_relance AND langue=@langue');
 
     if (existing.recordset.length > 0) {
       await pool.request()
@@ -54,14 +58,16 @@ export async function upsertTemplate(data: EmailTemplateInput): Promise<{ error?
         .input('corps_html', sql.NVarChar(sql.MAX), corps_html)
         .input('type_transport', sql.NVarChar, type_transport)
         .input('numero_relance', sql.Int, numero_relance)
-        .query('UPDATE email_templates SET sujet=@sujet, corps_html=@corps_html, updated_at=GETDATE() WHERE type_transport=@type_transport AND numero_relance=@numero_relance');
+        .input('langue', sql.NVarChar, langue)
+        .query('UPDATE email_templates SET sujet=@sujet, corps_html=@corps_html, updated_at=GETDATE() WHERE type_transport=@type_transport AND numero_relance=@numero_relance AND langue=@langue');
     } else {
       await pool.request()
         .input('type_transport', sql.NVarChar, type_transport)
         .input('numero_relance', sql.Int, numero_relance)
+        .input('langue', sql.NVarChar, langue)
         .input('sujet', sql.NVarChar, sujet)
         .input('corps_html', sql.NVarChar(sql.MAX), corps_html)
-        .query('INSERT INTO email_templates (type_transport, numero_relance, sujet, corps_html, created_at, updated_at) VALUES (@type_transport, @numero_relance, @sujet, @corps_html, GETDATE(), GETDATE())');
+        .query('INSERT INTO email_templates (type_transport, numero_relance, langue, sujet, corps_html, created_at, updated_at) VALUES (@type_transport, @numero_relance, @langue, @sujet, @corps_html, GETDATE(), GETDATE())');
     }
     return {};
   } finally {

@@ -21,8 +21,14 @@ export async function traiterRelance(
     return
   }
 
+  const langueActive = configs.find(
+    c => c.type_transport === quotation.type_transport
+  )?.langue_active ?? 'fr'
+
   const config = configs.find(
-    c => c.type_transport === quotation.type_transport && c.numero_relance === numero_prochain
+    c => c.type_transport === quotation.type_transport
+      && c.numero_relance === numero_prochain
+      && c.langue === langueActive
   )
 
   if (!config) {
@@ -45,7 +51,9 @@ export async function traiterRelance(
   }
 
   const template = templates.find(
-    t => t.type_transport === quotation.type_transport && t.numero_relance === numero_prochain
+    t => t.type_transport === quotation.type_transport
+      && t.numero_relance === numero_prochain
+      && t.langue === langueActive
   )
 
   if (!template) {
@@ -61,8 +69,9 @@ export async function traiterRelance(
   }
 
   const vars = {
-    nom_client: quotation.nom_client,
+    nom_client: quotation.code_client,
     numero_cotation: quotation.cotation_id,
+    libelle_cotation: quotation.libele_cotation ?? '',
     date_transmission: quotation.date_transmission.toLocaleDateString('fr-FR'),
     type_transport: quotation.type_transport,
     numero_relance: String(numero_prochain),

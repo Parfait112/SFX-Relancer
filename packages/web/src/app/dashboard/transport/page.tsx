@@ -1,10 +1,14 @@
+import { getSessionRole } from '../../../lib/auth';
 import { getRelayConfigs } from '../../../actions/relay-config';
 import { getTemplates } from '../../../actions/templates';
 import TransportCard from '../../../components/TransportCard';
+import AccessDenied from '../../../components/ui/AccessDenied';
 
 const TYPES = ['Aérien', 'Maritime', 'Route'];
 
 export default async function TransportPage() {
+  const role = await getSessionRole();
+  if (role !== 'admin') return <AccessDenied />;
   const [relayConfigs, templates] = await Promise.all([
     getRelayConfigs(),
     getTemplates(),

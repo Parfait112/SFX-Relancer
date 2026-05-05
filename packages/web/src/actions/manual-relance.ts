@@ -35,6 +35,7 @@ export type QuotationDetail = {
   statut: string;
   compteur_relances: number;
   date_derniere_relance: Date | null;
+  libele_cotation: string;
 };
 
 export type AuditLogDetail = {
@@ -52,7 +53,7 @@ export async function getQuotationDetail(cotation_id: string): Promise<Quotation
     const result = await pool.request()
       .input('cotation_id', sql.NVarChar, cotation_id)
       .query<QuotationDetail>(
-        'SELECT id, cotation_id, code_client, email_client, type_transport, date_transmission, statut, compteur_relances, date_derniere_relance FROM quotations WHERE cotation_id = @cotation_id'
+        'SELECT id, cotation_id, code_client, email_client, type_transport, date_transmission, statut, compteur_relances, date_derniere_relance, libele_cotation FROM quotations WHERE cotation_id = @cotation_id'
       );
     return result.recordset[0] ?? null;
   } finally {
@@ -102,12 +103,26 @@ export async function sendManualRelance(
       );
 
     const smtp = smtpResult.recordset[0];
-    if (!smtp) return { error: 'Configuration SMTP introuvable' };
+    if (!smtp) return { error: 'Configuration SMTP introuvable — allez dans Paramètres pour configurer le compte email' };
+
+  
 
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: 'smtp.gmail.com',
+      port: 587,
+      secure: false,
       auth: { user: smtp.email_expediteur, pass: smtp.password },
+      tls: { rejectUnauthorized: false },
     });
+
+    try {
+      await transporter.verify();
+      console.log('[SMTP] connexion vérifiée');
+    } catch (verifyErr) {
+      const msg = (verifyErr as Error).message;
+      console.error('[SMTP] échec vérification:', msg);
+      return { error: `Erreur SMTP : ${msg}` };
+    }
 
     await transporter.sendMail({
       from: smtp.email_expediteur,
@@ -115,6 +130,7 @@ export async function sendManualRelance(
       subject: sujet,
       html: corps_html,
     });
+    console.log('[SMTP] email envoyé avec succès');
 
     const numero_relance = quotation.compteur_relances + 1;
 

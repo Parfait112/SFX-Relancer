@@ -8,7 +8,6 @@ export type QuotationRow = {
   cotation_id: string;
   libele_cotation: string;
   code_client: string;
-  nom_client: string;
   email_client: string;
   type_transport: string;
   date_transmission: Date;
@@ -36,7 +35,7 @@ export async function getQuotations(filters?: {
   let pool: sql.ConnectionPool | null = null;
   try {
     pool = await getWorkerPool().connect();
-    let query = 'SELECT id, cotation_id, libele_cotation, code_client, nom_client, email_client, type_transport, date_transmission, statut, compteur_relances, date_derniere_relance, created_at FROM quotations WHERE 1=1';
+    let query = 'SELECT id, cotation_id, libele_cotation, code_client, email_client, type_transport, date_transmission, statut, compteur_relances, date_derniere_relance, created_at FROM quotations WHERE 1=1';
     const request = pool.request();
 
     if (filters?.statut) {

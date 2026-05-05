@@ -9,6 +9,17 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
+  const validateUrl = new URL('/api/auth/validate', request.url);
+  const res = await fetch(validateUrl, {
+    headers: { cookie: `auth-token=${token}` },
+  });
+
+  if (!res.ok) {
+    const response = NextResponse.redirect(new URL('/login', request.url));
+    response.cookies.delete('auth-token');
+    return response;
+  }
+
   return NextResponse.next();
 }
 

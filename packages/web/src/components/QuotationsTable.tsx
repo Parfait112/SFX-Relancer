@@ -79,14 +79,14 @@ export default function QuotationsTable({ initialRows }: { initialRows: Quotatio
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
           <thead>
             <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-              {['No Cotation', 'Libellé', 'Client', 'Email', 'Transport', 'Date transmission', 'Relances', 'Statut', ''].map(col => (
+              {['No Cotation', 'Libellé', 'Email', 'Transport', 'Date transmission', 'Relances', 'Statut'].map(col => (
                 <th key={col} style={{ padding: '11px 16px', textAlign: 'left', fontWeight: 600, color: '#64748b', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}>{col}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {pageRows.length === 0 ? (
-              <tr><td colSpan={9}>
+              <tr><td colSpan={7}>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '64px 24px', gap: '12px' }}>
                   <div style={{ width: 64, height: 64, borderRadius: '16px', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -96,10 +96,15 @@ export default function QuotationsTable({ initialRows }: { initialRows: Quotatio
                 </div>
               </td></tr>
             ) : pageRows.map((row, i) => (
-              <tr key={row.id} style={{ borderBottom: i < pageRows.length - 1 ? '1px solid #f8fafc' : 'none' }}>
+              <tr
+                key={row.id}
+                onClick={() => window.location.href = `/dashboard/audit/${encodeURIComponent(row.cotation_id)}`}
+                style={{ borderBottom: i < pageRows.length - 1 ? '1px solid #f8fafc' : 'none', cursor: 'pointer', transition: 'background 0.1s' }}
+                onMouseEnter={e => (e.currentTarget.style.background = '#f8fafc')}
+                onMouseLeave={e => (e.currentTarget.style.background = '')}
+              >
                 <td style={{ padding: '12px 16px', fontFamily: 'monospace', fontSize: '0.8125rem', fontWeight: 600, color: '#334155' }}>{row.cotation_id}</td>
                 <td style={{ padding: '12px 16px', color: '#475569', maxWidth: '180px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={row.libele_cotation}>{row.libele_cotation}</td>
-                <td style={{ padding: '12px 16px', color: '#334155', fontWeight: 500 }}>{row.nom_client}</td>
                 <td style={{ padding: '12px 16px', color: '#64748b', fontSize: '0.8125rem' }}>{row.email_client}</td>
                 <td style={{ padding: '12px 16px' }}>
                   <span style={{ padding: '3px 10px', borderRadius: '99px', background: '#f1f5f9', color: '#475569', fontSize: '0.8125rem', fontWeight: 500 }}>{row.type_transport}</span>
@@ -114,15 +119,6 @@ export default function QuotationsTable({ initialRows }: { initialRows: Quotatio
                 </td>
                 <td style={{ padding: '12px 16px' }}>
                   <StatusBadge statut={row.statut} />
-                </td>
-                <td style={{ padding: '12px 16px' }}>
-                  <a
-                    href={`/dashboard/audit/${encodeURIComponent(row.cotation_id)}`}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '5px 12px', borderRadius: 7, background: '#f1f5f9', color: '#334155', fontSize: '0.8125rem', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}
-                  >
-                    Détail
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
-                  </a>
                 </td>
               </tr>
             ))}

@@ -1,5 +1,6 @@
 import NavLink from '../../components/ui/NavLink';
 import { logout } from '../../actions/auth';
+import { getSessionRole, getSessionUser } from '../../lib/auth';
 
 const NAV = [
   {
@@ -9,16 +10,6 @@ const NAV = [
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
         <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-      </svg>
-    ),
-  },
-  {
-    href: '/dashboard/transport',
-    label: 'Transports',
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
-        <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
       </svg>
     ),
   },
@@ -45,7 +36,43 @@ const NAV = [
   },
 ];
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+const ADMIN_NAV = [
+  {
+    href: '/dashboard/transport',
+    label: 'Transports',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+        <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+      </svg>
+    ),
+  },
+  {
+    href: '/dashboard/worker',
+    label: 'Workers',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+    ),
+  },
+  {
+    href: '/dashboard/users',
+    label: 'Utilisateurs',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 00-3-3.87"/>
+        <path d="M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+    ),
+  },
+];
+
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const role = await getSessionRole();
+  const user = await getSessionUser();
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: '#0f172a' }}>
 
@@ -74,6 +101,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <div style={{ color: 'rgba(255,255,255,0.35)', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Administration</div>
             </div>
           </div>
+          {/* Utilisateur connecté */}
+          {user && (
+            <div style={{
+              marginTop: '12px', padding: '8px 10px', borderRadius: '8px',
+              background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.07)',
+              display: 'flex', alignItems: 'center', gap: '8px',
+            }}>
+              <div style={{
+                width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
+                background: user.role === 'admin' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'linear-gradient(135deg, #6366f1, #4f46e5)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: '0.75rem', fontWeight: 700, color: '#fff',
+              }}>
+                {user.username.charAt(0).toUpperCase()}
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ color: '#fff', fontSize: '0.8125rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {user.username}
+                </div>
+                <div style={{
+                  fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em',
+                  color: user.role === 'admin' ? '#fbbf24' : '#818cf8',
+                }}>
+                  {user.role}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Nav */}
@@ -84,6 +139,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {NAV.map((item) => (
             <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} />
           ))}
+          {role === 'admin' && (
+            <>
+              <div style={{ fontSize: '0.6875rem', fontWeight: 600, color: 'rgba(255,255,255,0.25)', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '12px 12px 4px', marginTop: '4px' }}>
+                Administration
+              </div>
+              {ADMIN_NAV.map((item) => (
+                <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} />
+              ))}
+            </>
+          )}
         </nav>
 
         {/* Version info */}

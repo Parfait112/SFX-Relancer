@@ -27,6 +27,7 @@ export default async function QuotationDetailPage({
     return text
       .replace(/\{\{nom_client\}\}/g, q.code_client)
       .replace(/\{\{numero_cotation\}\}/g, q.cotation_id)
+      .replace(/\{\{libelle_cotation\}\}/g, q.libele_cotation ?? '')
       .replace(/\{\{date_transmission\}\}/g, new Date(q.date_transmission).toLocaleDateString('fr-FR'))
       .replace(/\{\{type_transport\}\}/g, q.type_transport)
       .replace(/\{\{numero_relance\}\}/g, String(nextRelance));
@@ -109,6 +110,7 @@ export default async function QuotationDetailPage({
                 codeClient={q.code_client}
                 numeroCotation={q.cotation_id}
                 dateTransmission={new Date(q.date_transmission).toLocaleDateString('fr-FR')}
+                libelleCotation={q.libele_cotation ?? ''}
               />
             </div>
           ) : (
